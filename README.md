@@ -2,6 +2,19 @@
 
 Manifest V3 Chrome Extension + interactive GitHub Pages sandbox for **free local EVM token & Solidity security preflight**, paired with **live Base Mainnet USDC x402 Pro escalation** via [`novacraft-x402-api`](https://novacraft-x402-api-981337528602.us-central1.run.app/.well-known/x402.json).
 
+- **Direct Download (`v1.0.0` Release ZIP, `$0.00` Free Sideload)**: [`novaguard-x402-extension-v1.0.0.zip`](https://github.com/z121245017-ai/novaguard-x402-extension/releases/download/v1.0.0/novaguard-x402-extension-v1.0.0.zip)
+- **Live Interactive Sandbox**: [`https://z121245017-ai.github.io/novaguard-x402-extension/`](https://z121245017-ai.github.io/novaguard-x402-extension/)
+
+## Install in 1 Minute (Chrome / Edge / Arc Developer Mode)
+
+No Chrome Web Store wait required — sideload the verified `v1.0.0` release bundle directly:
+
+1. Download [`novaguard-x402-extension-v1.0.0.zip`](https://github.com/z121245017-ai/novaguard-x402-extension/releases/download/v1.0.0/novaguard-x402-extension-v1.0.0.zip) from the official [GitHub `v1.0.0` Release](https://github.com/z121245017-ai/novaguard-x402-extension/releases/tag/v1.0.0) and unzip it into a permanent folder.
+2. Open `chrome://extensions` (or `edge://extensions` / `arc://extensions`) in your browser.
+3. Toggle **Developer mode** ON in the top-right corner.
+4. Click **Load unpacked** and select the unzipped folder containing `manifest.json`.
+5. Pin **NovaGuard x402** to your toolbar and click **Scan Tab** on any block explorer or Solidity page.
+
 ## Architecture
 
 - **Free Local Preflight Layer**

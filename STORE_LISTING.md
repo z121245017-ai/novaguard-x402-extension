@@ -15,6 +15,7 @@
 - **Primary Language**: `English (United States)` (with bilingual documentation)
 - **Homepage URL**: `https://z121245017-ai.github.io/novaguard-x402-extension/`
 - **Privacy Policy URL**: `https://z121245017-ai.github.io/novaguard-x402-extension/privacy.html`
+- **Direct GitHub Release `v1.0.0` ZIP (Free Sideload)**: `https://github.com/z121245017-ai/novaguard-x402-extension/releases/download/v1.0.0/novaguard-x402-extension-v1.0.0.zip`
 
 ### Detailed Description (EN)
 NovaGuard x402 is a lightweight, zero-tracking Web3 security preflight extension built on Manifest V3.
