@@ -9,7 +9,7 @@ import { chromium } from "/Users/zhufan/Code/today-qa/web-e2e/node_modules/playw
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
-const ZIP_PATH = path.join(ROOT, "dist", "novaguard-x402-extension-v1.0.0.zip");
+const ZIP_PATH = path.join(ROOT, "dist", "novaguard-x402-extension-v1.1.0.zip");
 const STORE_DIR = path.join(ROOT, "store-assets");
 const CHROME_PATH = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
@@ -217,9 +217,37 @@ async function run() {
     assert.ok(rawJson.includes("0x445F7447532d3e9300194E289C7C023A5f3CFc9E"));
     console.log(`Live x402 402 challenge verified: ${invoiceBadge} | ${amountBadge}`);
     const x402PopupPng = (await popup.screenshot()).toString("base64");
+
+    // 5. Verify Coffee Support modal + local QR load + Base USDC copy + persistence across reload
+    await popup.click("#openCoffeeTopBtn");
+    await popup.waitForSelector("#coffeeModal:not(.hidden)", { timeout: 5000 });
+    const coffeeImgOk = await popup.$eval(".modal-qr-img", (img) => img.complete && img.naturalWidth > 0);
+    assert.equal(coffeeImgOk, true, "Local wechat-coffee-dark.png must load cleanly in modal");
+    await popup.click("#copyTipAddrBtn");
+    await popup.waitForFunction(
+      () => document.getElementById("copyTipAddrBtn")?.textContent?.trim() === "Copied!",
+      null,
+      { timeout: 3000 }
+    );
+    const copyLabel = await popup.textContent("#copyTipAddrBtn");
+    assert.equal(copyLabel.trim(), "Copied!");
+    const coffeePopupPng = (await popup.screenshot()).toString("base64");
+
+    await popup.click("#coffeeSupportedBtn");
+    await popup.waitForFunction(() => document.getElementById("coffeeModal")?.classList.contains("hidden"));
+    await popup.reload({ waitUntil: "domcontentloaded" });
+    await popup.waitForFunction(
+      () => !document.getElementById("coffeeThanksPill")?.classList.contains("hidden"),
+      null,
+      { timeout: 5000 }
+    );
+    const thanksText = await popup.textContent("#coffeeThanksPill");
+    assert.ok(thanksText.includes("Appreciated"), `Expected Appreciated pill after reload, got ${thanksText}`);
+    console.log("Coffee Support modal & persistence verified.");
+
     await popup.close();
 
-    // 5. Render promotional 1280x800 Store Assets from real extension views
+    // 6. Render promotional 1280x800 Store Assets from real extension views
     await renderPromotionalFrame(
       context,
       "Instant EVM Token Risk Preflight",
@@ -240,6 +268,13 @@ async function run() {
       "Inspect real x402 v2 invoices ($0.02–$0.05 USDC) with zero hidden fees and manual X-PAYMENT replay.",
       x402PopupPng,
       path.join(STORE_DIR, "03-x402-invoice-1280x800.png")
+    );
+    await renderPromotionalFrame(
+      context,
+      "Non-Intrusive Coffee Support (v1.1.0)",
+      "Local WeChat Pay coffee card + one-click Base USDC tip address, persisted gently with zero nags.",
+      coffeePopupPng,
+      path.join(STORE_DIR, "05-coffee-support-1280x800.png")
     );
 
     // 6. Test docs/index.html & docs/privacy.html on desktop (1440x900) & mobile (390x844)
@@ -266,6 +301,9 @@ async function run() {
     );
     const liveDemoOut = await docsPage.textContent("#demoTokenOut");
     assert.ok(liveDemoOut.includes("USDC") || liveDemoOut.includes("LOWER_RISK"));
+
+    const docsCoffeeOk = await docsPage.$eval("#support img", (img) => img.complete && img.naturalWidth > 0);
+    assert.equal(docsCoffeeOk, true, "docs/index.html coffee QR card must render cleanly");
 
     await docsPage.setViewportSize({ width: 1280, height: 800 });
     await docsPage.screenshot({ path: path.join(STORE_DIR, "04-landing-sandbox-1280x800.png") });

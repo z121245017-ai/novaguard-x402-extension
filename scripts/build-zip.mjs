@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const DIST_DIR = path.join(ROOT, "dist");
-const ZIP_NAME = "novaguard-x402-extension-v1.0.0.zip";
+const ZIP_NAME = "novaguard-x402-extension-v1.1.0.zip";
 const ZIP_PATH = path.join(DIST_DIR, ZIP_NAME);
 
 const INCLUDE_PATHS = [
@@ -18,6 +18,7 @@ const INCLUDE_PATHS = [
   "popup.js",
   "lib",
   "icons",
+  "assets",
 ];
 
 function main() {

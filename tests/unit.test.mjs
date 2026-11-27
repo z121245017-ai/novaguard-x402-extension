@@ -173,11 +173,13 @@ test("x402 catalog & HTTP 402 PAYMENT-REQUIRED decoder handle live v2 invoices",
 test("manifest.json minimal permissions and zip package exclusion integrity", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.json"), "utf8"));
   assert.equal(manifest.manifest_version, 3);
+  assert.equal(manifest.version, "1.1.0");
+  assert.ok(manifest.name.length <= 75, `manifest.name exceeds 75 chars: ${manifest.name.length}`);
   assert.deepEqual(manifest.permissions.sort(), ["activeTab", "scripting", "storage"]);
   assert.equal(manifest.host_permissions.length, 3);
   assert.ok(!manifest.host_permissions.some((h) => h.includes("<all_urls>")));
 
-  const zipPath = path.join(ROOT, "dist", "novaguard-x402-extension-v1.0.0.zip");
+  const zipPath = path.join(ROOT, "dist", "novaguard-x402-extension-v1.1.0.zip");
   assert.ok(fs.existsSync(zipPath), "Built zip archive must exist");
   const listing = execFileSync("unzip", ["-Z1", zipPath], { encoding: "utf8" })
     .split("\n")
@@ -190,6 +192,7 @@ test("manifest.json minimal permissions and zip package exclusion integrity", ()
   assert.ok(listing.includes("icons/icon16.png"));
   assert.ok(listing.includes("icons/icon48.png"));
   assert.ok(listing.includes("icons/icon128.png"));
+  assert.ok(listing.includes("assets/wechat-coffee-dark.png"));
 
   for (const forbidden of ["node_modules", ".git", "tests/", "store-assets/", "docs/", "dist/"]) {
     assert.ok(!listing.some((f) => f.startsWith(forbidden)), `Zip must exclude ${forbidden}`);

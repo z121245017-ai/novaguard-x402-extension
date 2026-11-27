@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "NovaGuard x402 — Web3 Preflight & Solidity Triage",
-  "short_name": "NovaGuard x402",
-  "version": "1.0.0",
+  "name": "NovaGuard - Web3 Token Safety & Solidity Inspector",
+  "short_name": "NovaGuard",
+  "version": "1.1.0",
   "description": "Free local EVM token & Solidity security preflight (GoPlus + DexScreener + static triage) with optional Base USDC x402 Pro escalation.",
   "icons": {
     "16": "icons/icon16.png",
@@ -11,7 +11,7 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "NovaGuard x402 Preflight",
+    "default_title": "NovaGuard - Web3 Token Safety & Solidity Inspector",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",

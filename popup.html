@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>NovaGuard x402 Preflight</title>
+    <title>NovaGuard - Web3 Token Safety &amp; Solidity Inspector</title>
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
@@ -13,12 +13,15 @@
           <img src="icons/icon48.png" alt="NovaGuard" class="brand-icon" />
           <div>
             <div class="brand-title">NovaGuard <span class="badge-x402">x402</span></div>
-            <div class="brand-sub">Web3 Preflight &amp; Solidity Triage</div>
+            <div class="brand-sub">Web3 Token Safety &amp; Solidity Inspector</div>
           </div>
         </div>
-        <div id="x402StatusPill" class="status-pill status-checking" title="Live Cloud Run x402 discovery status">
-          <span class="dot"></span>
-          <span id="x402StatusText">x402 Pro</span>
+        <div class="topbar-actions">
+          <button id="openCoffeeTopBtn" class="coffee-top-link" type="button" title="Buy Author a Coffee / 赞赏支持">☕ Buy Coffee</button>
+          <div id="x402StatusPill" class="status-pill status-checking" title="Live Cloud Run x402 discovery status">
+            <span class="dot"></span>
+            <span id="x402StatusText">x402 Pro</span>
+          </div>
         </div>
       </header>
 
@@ -234,6 +237,47 @@
           <pre id="x402SuccessJson" class="raw-pre"></pre>
         </div>
       </main>
+
+      <!-- FeHelper-style non-intrusive Coffee Support Bar -->
+      <footer class="support-bar">
+        <div id="coffeeFooterCard" class="coffee-footer-card">
+          <div class="coffee-footer-text">
+            <span aria-hidden="true">☕</span>
+            <span><strong>Buy Author a Coffee</strong> · 赞赏支持免费安全工具</span>
+          </div>
+          <button id="openCoffeeFooterBtn" class="btn btn-xs btn-support" type="button">Support</button>
+        </div>
+        <button id="coffeeThanksPill" class="coffee-thanks-pill hidden" type="button">
+          Appreciated · 已收到支持 ☕
+        </button>
+      </footer>
+    </div>
+
+    <!-- Centered Coffee Support Modal -->
+    <div id="coffeeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="coffeeModalTitle">
+      <div class="modal-card">
+        <div class="modal-head">
+          <span id="coffeeModalTitle" class="modal-eyebrow">SUPPORT / 赞赏支持 NovaGuard</span>
+          <button id="closeCoffeeModalBtn" class="modal-close" type="button" aria-label="Close modal">×</button>
+        </div>
+        <p class="modal-desc">
+          Core token preflight &amp; local Solidity triage are 100% free. If NovaGuard saved you from a rug or audit miss, buy the author a coffee!
+        </p>
+        <div class="modal-qr-wrap">
+          <img src="assets/wechat-coffee-dark.png" alt="WeChat Pay Coffee Card" class="modal-qr-img" />
+        </div>
+        <div class="tip-box">
+          <div class="tip-box-head">
+            <span>Base USDC Tip Address</span>
+            <button id="copyTipAddrBtn" class="btn btn-xs btn-ghost" type="button">Copy Base USDC</button>
+          </div>
+          <code id="tipAddressCode" class="tip-addr">0x445F7447532d3e9300194E289C7C023A5f3CFc9E</code>
+        </div>
+        <div class="modal-actions">
+          <button id="coffeeLaterBtn" class="btn btn-ghost" type="button">Maybe Later / 以后再说</button>
+          <button id="coffeeSupportedBtn" class="btn btn-primary" type="button">I've Tipped / 我已打赏</button>
+        </div>
+      </div>
     </div>
 
     <script type="module" src="popup.js"></script>

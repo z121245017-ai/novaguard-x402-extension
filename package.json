@@ -1,6 +1,6 @@
 {
   "name": "novaguard-x402-extension",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "NovaGuard x402 — Manifest V3 Chrome Extension for free EVM token/Solidity preflight and live Base USDC x402 Pro escalation.",

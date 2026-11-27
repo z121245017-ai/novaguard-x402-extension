@@ -17,8 +17,81 @@ contract VulnerableVault {
 }`;
 
 const SAMPLE_USDC_BASE = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
+const COFFEE_STORAGE_KEY = "novaguard_coffee_supported_v1";
+const TIP_USDC_ADDRESS = "0x445F7447532d3e9300194E289C7C023A5f3CFc9E";
 
 const $ = (id) => document.getElementById(id);
+
+function loadCoffeeSupported() {
+  return new Promise((resolve) => {
+    if (typeof chrome !== "undefined" && chrome.storage?.local) {
+      chrome.storage.local.get([COFFEE_STORAGE_KEY], (res) => {
+        resolve(Boolean(res?.[COFFEE_STORAGE_KEY]));
+      });
+      return;
+    }
+    try {
+      resolve(localStorage.getItem(COFFEE_STORAGE_KEY) === "1");
+    } catch {
+      resolve(false);
+    }
+  });
+}
+
+function saveCoffeeSupported(flag) {
+  const val = Boolean(flag);
+  return new Promise((resolve) => {
+    if (typeof chrome !== "undefined" && chrome.storage?.local) {
+      chrome.storage.local.set({ [COFFEE_STORAGE_KEY]: val }, () => resolve());
+      return;
+    }
+    try {
+      localStorage.setItem(COFFEE_STORAGE_KEY, val ? "1" : "0");
+    } catch {
+      // ignore
+    }
+    resolve();
+  });
+}
+
+function renderCoffeeState(supported) {
+  const isSupported = Boolean(supported);
+  $("coffeeFooterCard").classList.toggle("hidden", isSupported);
+  $("coffeeThanksPill").classList.toggle("hidden", !isSupported);
+  $("openCoffeeTopBtn").textContent = isSupported ? "☕ Appreciated" : "☕ Buy Coffee";
+}
+
+function openCoffeeModal() {
+  $("coffeeModal").classList.remove("hidden");
+}
+
+function closeCoffeeModal() {
+  $("coffeeModal").classList.add("hidden");
+}
+
+async function copyTipAddress() {
+  const btn = $("copyTipAddrBtn");
+  try {
+    await navigator.clipboard.writeText(TIP_USDC_ADDRESS);
+  } catch {
+    const tmp = document.createElement("textarea");
+    tmp.value = TIP_USDC_ADDRESS;
+    tmp.style.position = "fixed";
+    tmp.style.opacity = "0";
+    document.body.appendChild(tmp);
+    tmp.select();
+    try {
+      document.execCommand("copy");
+    } catch {
+      // ignore if restricted
+    }
+    tmp.remove();
+  }
+  btn.textContent = "Copied!";
+  setTimeout(() => {
+    btn.textContent = "Copy Base USDC";
+  }, 1500);
+}
 
 function sendBgMessage(type, data = {}) {
   return new Promise((resolve) => {
@@ -416,6 +489,22 @@ document.addEventListener("DOMContentLoaded", () => {
   $("x402InvokeBtn").addEventListener("click", () => invokeX402());
   $("x402RefreshBtn").addEventListener("click", refreshX402Discovery);
 
+  $("openCoffeeTopBtn").addEventListener("click", openCoffeeModal);
+  $("openCoffeeFooterBtn").addEventListener("click", openCoffeeModal);
+  $("coffeeThanksPill").addEventListener("click", openCoffeeModal);
+  $("closeCoffeeModalBtn").addEventListener("click", closeCoffeeModal);
+  $("coffeeLaterBtn").addEventListener("click", closeCoffeeModal);
+  $("coffeeModal").addEventListener("click", (ev) => {
+    if (ev.target === $("coffeeModal")) closeCoffeeModal();
+  });
+  $("copyTipAddrBtn").addEventListener("click", copyTipAddress);
+  $("coffeeSupportedBtn").addEventListener("click", async () => {
+    await saveCoffeeSupported(true);
+    renderCoffeeState(true);
+    closeCoffeeModal();
+  });
+
+  loadCoffeeSupported().then(renderCoffeeState);
   scanActiveTab();
   refreshX402Discovery();
 });

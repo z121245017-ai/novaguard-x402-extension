@@ -1,10 +1,10 @@
-# Chrome Web Store Submission Kit — NovaGuard x402
+# Chrome Web Store Submission Kit — NovaGuard (v1.1.0)
 
 ## 1. Store Listing Copy (English / 中文双语)
 
-### Extension Title (<= 75 chars)
-- **EN**: `NovaGuard x402 — Web3 Preflight & Solidity Triage`
-- **ZH**: `NovaGuard x402 — Web3 合约风控预检与 Solidity 审计初筛`
+### Extension Title (<= 75 chars, verified 50 chars)
+- **EN**: `NovaGuard - Web3 Token Safety & Solidity Inspector`
+- **ZH**: `NovaGuard - Web3 代币安全检测与 Solidity 智能合约审计`
 
 ### Short Summary (<= 132 chars)
 - **EN**: `Free local EVM token & Solidity security preflight (GoPlus + DexScreener) with optional Base USDC x402 Pro escalation.`
@@ -15,7 +15,7 @@
 - **Primary Language**: `English (United States)` (with bilingual documentation)
 - **Homepage URL**: `https://z121245017-ai.github.io/novaguard-x402-extension/`
 - **Privacy Policy URL**: `https://z121245017-ai.github.io/novaguard-x402-extension/privacy.html`
-- **Direct GitHub Release `v1.0.0` ZIP (Free Sideload)**: `https://github.com/z121245017-ai/novaguard-x402-extension/releases/download/v1.0.0/novaguard-x402-extension-v1.0.0.zip`
+- **Direct GitHub Release `v1.1.0` ZIP (Free Sideload)**: `https://github.com/z121245017-ai/novaguard-x402-extension/releases/download/v1.1.0/novaguard-x402-extension-v1.1.0.zip`
 
 ### Detailed Description (EN)
 NovaGuard x402 is a lightweight, zero-tracking Web3 security preflight extension built on Manifest V3.
@@ -70,3 +70,4 @@ NovaGuard x402 是一款基于 Manifest V3 的零追踪 Web3 安全预检扩展�
 2. `store-assets/02-solidity-triage-1280x800.png` — Local Solidity static vulnerability triage findings rendered from actual Chromium extension popup.
 3. `store-assets/03-x402-invoice-1280x800.png` — Live `HTTP 402 Payment Required` Base USDC invoice card decoded from Cloud Run x402 service.
 4. `store-assets/04-landing-sandbox-1280x800.png` — Interactive web landing & preflight sandbox (`docs/index.html`) at `1280x800`.
+5. `store-assets/05-coffee-support-1280x800.png` — Non-intrusive Coffee Support modal (`assets/wechat-coffee-dark.png` + Base USDC tip copy) rendered from actual Chromium extension popup.
