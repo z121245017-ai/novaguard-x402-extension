@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1324'/%3E%3Cpath d='M32 10L50 17v14.5C50 43 42 51.5 32 55.5 22 51.5 14 43 14 31.5V17z' fill='none' stroke='%2300e5a3' stroke-width='4'/%3E%3Cpath d='M24 31.5l5.5 5.5 11-12' fill='none' stroke='%2338bdf8' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <title>NovaGuard x402 — Privacy Policy</title>
+    <style>
+      :root {
+        --bg: #080d16;
+        --surface: #0f1726;
+        --border: #22314d;
+        --text: #e6edf7;
+        --muted: #93a4be;
+        --cyan: #38bdf8;
+        --emerald: #00e5a3;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        line-height: 1.65;
+      }
+      main {
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 40px 20px 64px;
+      }
+      a { color: var(--cyan); }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 24px;
+        margin-top: 20px;
+      }
+      h1 { margin: 0 0 8px; font-size: 28px; }
+      h2 { margin: 22px 0 8px; font-size: 18px; color: var(--emerald); }
+      p, li { color: var(--muted); font-size: 15px; }
+      code {
+        background: #060a11;
+        border: 1px solid var(--border);
+        padding: 2px 6px;
+        border-radius: 5px;
+        color: var(--text);
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a href="./index.html">&larr; Back to NovaGuard x402</a>
+      <div class="card">
+        <h1>Privacy Policy — NovaGuard x402 Chrome Extension</h1>
+        <p><strong>Effective Date:</strong> November 27, 2026 &middot; <strong>Maintainer:</strong> NovaCraft (@z121245017-ai)</p>
+
+        <h2>1. Zero Tracking &amp; Local-First Design</h2>
+        <p>
+          NovaGuard x402 does not collect, sell, or transmit browsing history, personal identifiers, wallet private keys,
+          seed phrases, or analytics/telemetry. All active-tab extraction (<code>0x...</code> contract addresses and visible
+          Solidity snippets) runs strictly inside your browser only when you open the extension popup or click
+          <strong>Scan Tab</strong>.
+        </p>
+
+        <h2>2. Data Shared During Explicit Security Checks</h2>
+        <ul>
+          <li>
+            <strong>Free Token Preflight:</strong> When you click <em>Run Free Preflight</em>, only the selected chain ID
+            and token contract address are sent to public APIs (<code>api.gopluslabs.io</code> and
+            <code>api.dexscreener.com</code>) to fetch liquidity and contract security telemetry.
+          </li>
+          <li>
+            <strong>Free Solidity Triage:</strong> Runs 100% locally in your browser using deterministic static regex rules.
+            Zero source code leaves your device during local triage.
+          </li>
+          <li>
+            <strong>Optional x402 Pro Escalation:</strong> Only when you explicitly click an x402 Escalation button, the
+            selected token address or Solidity snippet (and any <code>X-PAYMENT</code> / <code>PAYMENT-SIGNATURE</code>
+            header you manually paste) is sent to <code>novacraft-x402-api-981337528602.us-central1.run.app</code>.
+          </li>
+        </ul>
+
+        <h2>3. Local Storage</h2>
+        <p>
+          The extension uses <code>chrome.storage.local</code> solely to cache your most recent preflight scan report on your
+          device so reopening the popup feels responsive. No data is synced externally.
+        </p>
+
+        <h2>4. Minimal Permissions</h2>
+        <ul>
+          <li><code>activeTab</code> &amp; <code>scripting</code>: Read contract addresses or Solidity code on the current tab only when requested by the user.</li>
+          <li><code>storage</code>: Store the latest local scan result on your device.</li>
+          <li><code>host_permissions</code>: Restricted exclusively to <code>api.gopluslabs.io</code>, <code>api.dexscreener.com</code>, and <code>novacraft-x402-api-981337528602.us-central1.run.app</code>.</li>
+        </ul>
+
+        <h2>5. Contact</h2>
+        <p>
+          Questions or security reports: <a href="mailto:z121245017@gmail.com">z121245017@gmail.com</a> &middot;
+          GitHub: <a href="https://github.com/z121245017-ai/novaguard-x402-extension">z121245017-ai/novaguard-x402-extension</a>
+        </p>
+      </div>
+    </main>
+  </body>
+</html>

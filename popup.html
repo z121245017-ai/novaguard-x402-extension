@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NovaGuard x402 Preflight</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <img src="icons/icon48.png" alt="NovaGuard" class="brand-icon" />
+          <div>
+            <div class="brand-title">NovaGuard <span class="badge-x402">x402</span></div>
+            <div class="brand-sub">Web3 Preflight &amp; Solidity Triage</div>
+          </div>
+        </div>
+        <div id="x402StatusPill" class="status-pill status-checking" title="Live Cloud Run x402 discovery status">
+          <span class="dot"></span>
+          <span id="x402StatusText">x402 Pro</span>
+        </div>
+      </header>
+
+      <section class="context-bar">
+        <div class="context-meta">
+          <span class="context-label">TAB CONTEXT</span>
+          <span id="tabContextSummary" class="context-value">Click Scan Tab or paste address / Solidity</span>
+        </div>
+        <button id="scanTabBtn" class="btn btn-ghost btn-xs" type="button">Scan Tab</button>
+      </section>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="token" role="tab" aria-selected="true">Token Preflight</button>
+        <button class="tab-btn" data-tab="solidity" role="tab" aria-selected="false">Solidity Triage</button>
+        <button class="tab-btn" data-tab="x402" role="tab" aria-selected="false">x402 Pro</button>
+      </nav>
+
+      <!-- TOKEN PREFLIGHT PANEL -->
+      <main id="panel-token" class="panel active">
+        <div class="card">
+          <div class="form-row">
+            <div class="field field-sm">
+              <label for="chainSelect">Chain</label>
+              <select id="chainSelect">
+                <option value="base">Base (8453)</option>
+                <option value="ethereum">Ethereum (1)</option>
+                <option value="arbitrum">Arbitrum (42161)</option>
+                <option value="polygon">Polygon (137)</option>
+                <option value="bsc">BSC (56)</option>
+              </select>
+            </div>
+            <div class="field field-grow">
+              <label for="tokenAddressInput">Token / Contract Address</label>
+              <input
+                id="tokenAddressInput"
+                type="text"
+                placeholder="0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+                spellcheck="false"
+              />
+            </div>
+          </div>
+
+          <div id="extractedChips" class="chips-row hidden"></div>
+
+          <div class="actions-row">
+            <button id="runTokenBtn" class="btn btn-primary" type="button">Run Free Preflight</button>
+            <button id="sampleUsdcBtn" class="btn btn-ghost btn-sm" type="button">Base USDC</button>
+          </div>
+        </div>
+
+        <div id="tokenError" class="alert alert-error hidden"></div>
+
+        <div id="tokenResult" class="result-stack hidden">
+          <div class="card score-card">
+            <div class="score-left">
+              <div class="token-heading">
+                <span id="tokenSymbol" class="token-symbol">--</span>
+                <span id="tokenName" class="token-name">--</span>
+              </div>
+              <div id="tokenAddrMono" class="mono-dim"></div>
+            </div>
+            <div class="score-right">
+              <div id="tokenScoreValue" class="score-num">0</div>
+              <div id="tokenVerdictBadge" class="verdict-badge">LOWER_RISK</div>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <span class="metric-label">Liquidity</span>
+              <span id="metricLiquidity" class="metric-val">$0</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">FDV</span>
+              <span id="metricFdv" class="metric-val">$0</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">24h Vol</span>
+              <span id="metricVol" class="metric-val">$0</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Buy / Sell Tax</span>
+              <span id="metricTax" class="metric-val">--</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">GoPlus &amp; Liquidity Signals</div>
+            <div id="securityPills" class="security-pills"></div>
+            <ul id="tokenFlagsList" class="flags-list"></ul>
+          </div>
+
+          <button id="escalateTokenBtn" class="btn btn-x402" type="button">
+            Escalate to x402 Pro Token Brief ($0.02 USDC)
+          </button>
+        </div>
+      </main>
+
+      <!-- SOLIDITY TRIAGE PANEL -->
+      <main id="panel-solidity" class="panel">
+        <div class="card">
+          <div class="form-row">
+            <div class="field field-grow">
+              <label for="contractNameInput">Contract Name</label>
+              <input id="contractNameInput" type="text" value="VaultSample" spellcheck="false" />
+            </div>
+            <div class="field field-btn">
+              <label>&nbsp;</label>
+              <button id="loadSampleSolBtn" class="btn btn-ghost btn-sm" type="button">Load Sample</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="soliditySourceInput">Solidity Source Snippet</label>
+            <textarea
+              id="soliditySourceInput"
+              rows="6"
+              placeholder="Paste Solidity contract snippet or click Scan Tab on a GitHub .sol page..."
+              spellcheck="false"
+            ></textarea>
+          </div>
+          <div class="actions-row">
+            <button id="runSolidityBtn" class="btn btn-primary" type="button">Run Local Triage (Free)</button>
+          </div>
+        </div>
+
+        <div id="solidityError" class="alert alert-error hidden"></div>
+
+        <div id="solidityResult" class="result-stack hidden">
+          <div class="card score-card">
+            <div class="score-left">
+              <div id="solContractTitle" class="token-symbol">VaultSample</div>
+              <div id="solLinesMeta" class="mono-dim">0 lines analyzed locally</div>
+            </div>
+            <div class="score-right">
+              <div id="solRiskScore" class="score-num">0</div>
+              <div id="solRiskTier" class="verdict-badge">LOW</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">Static Security Findings (<span id="solFindingCount">0</span>)</div>
+            <ul id="solFindingsList" class="flags-list"></ul>
+          </div>
+
+          <button id="escalateSolidityBtn" class="btn btn-x402" type="button">
+            Escalate to Gemini x402 Triage ($0.05 USDC)
+          </button>
+        </div>
+      </main>
+
+      <!-- X402 PRO ESCALATION PANEL -->
+      <main id="panel-x402" class="panel">
+        <div class="card">
+          <div class="section-title">NovaCraft Cloud Run x402 Service (Base Mainnet USDC)</div>
+          <div class="kv-list">
+            <div class="kv-row">
+              <span class="kv-k">Endpoint</span>
+              <span class="kv-v mono">novacraft-x402-api...run.app</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-k">Network</span>
+              <span id="x402NetworkVal" class="kv-v mono">eip155:8453</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-k">Pay-To</span>
+              <span id="x402PayToVal" class="kv-v mono">0x445F7447532d3e9300194E289C7C023A5f3CFc9E</span>
+            </div>
+          </div>
+          <div id="x402CatalogList" class="catalog-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="form-row">
+            <div class="field field-grow">
+              <label for="x402RouteSelect">Escalation Endpoint</label>
+              <select id="x402RouteSelect">
+                <option value="/api/v1/token-risk-brief">POST /api/v1/token-risk-brief ($0.02 USDC)</option>
+                <option value="/api/v1/solidity-triage">POST /api/v1/solidity-triage ($0.05 USDC)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="xPaymentHeaderInput">Optional X-PAYMENT / PAYMENT-SIGNATURE Receipt (Manual Replay)</label>
+            <input
+              id="xPaymentHeaderInput"
+              type="text"
+              placeholder="Leave blank to inspect live HTTP 402 invoice (zero auto-spend)"
+              spellcheck="false"
+            />
+          </div>
+          <div class="actions-row">
+            <button id="x402InvokeBtn" class="btn btn-x402" type="button">Request Live 402 Invoice / Replay</button>
+            <button id="x402RefreshBtn" class="btn btn-ghost btn-sm" type="button">Refresh Catalog</button>
+          </div>
+        </div>
+
+        <div id="x402Error" class="alert alert-error hidden"></div>
+
+        <div id="x402InvoiceCard" class="card invoice-card hidden">
+          <div class="invoice-header">
+            <span id="x402HttpBadge" class="http-badge">HTTP 402 PAYMENT REQUIRED</span>
+            <span id="x402AmountBadge" class="amount-badge">$0.02 USDC</span>
+          </div>
+          <div id="x402InvoiceBody" class="kv-list"></div>
+          <details class="raw-details">
+            <summary>Decoded PAYMENT-REQUIRED Payload</summary>
+            <pre id="x402RawJson" class="raw-pre"></pre>
+          </details>
+        </div>
+
+        <div id="x402SuccessCard" class="card hidden">
+          <div class="section-title">Paid x402 Response (HTTP 200)</div>
+          <pre id="x402SuccessJson" class="raw-pre"></pre>
+        </div>
+      </main>
+    </div>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

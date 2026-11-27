@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1324'/%3E%3Cpath d='M32 10L50 17v14.5C50 43 42 51.5 32 55.5 22 51.5 14 43 14 31.5V17z' fill='none' stroke='%2300e5a3' stroke-width='4'/%3E%3Cpath d='M24 31.5l5.5 5.5 11-12' fill='none' stroke='%2338bdf8' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <title>NovaGuard x402 — Web3 Preflight &amp; Solidity Triage Extension</title>
+    <style>
+      :root {
+        --bg: #070b13;
+        --surface: #0e1625;
+        --surface-2: #142036;
+        --border: #223250;
+        --text: #eaf0fa;
+        --muted: #8ea0bc;
+        --emerald: #00e5a3;
+        --cyan: #38bdf8;
+        --amber: #f59e0b;
+        --crimson: #ff4d6d;
+        --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: radial-gradient(circle at 18% 8%, rgba(0, 229, 163, 0.08), transparent 38%),
+                    radial-gradient(circle at 82% 4%, rgba(56, 189, 248, 0.10), transparent 40%),
+                    var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        line-height: 1.55;
+      }
+      a { color: var(--cyan); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      .container {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+      header {
+        border-bottom: 1px solid var(--border);
+        background: rgba(7, 11, 19, 0.85);
+        backdrop-filter: blur(8px);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+      .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px 16px;
+        padding: 14px 0;
+      }
+      code {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 16px;
+      }
+      .brand-mark {
+        width: 30px;
+        height: 30px;
+        border-radius: 7px;
+        background: linear-gradient(135deg, #0b1324, #142645);
+        border: 1px solid #2b446d;
+        display: grid;
+        place-items: center;
+        color: var(--emerald);
+        font-family: var(--mono);
+        font-size: 13px;
+        font-weight: 800;
+      }
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        font-size: 14px;
+      }
+      .hero {
+        padding: 56px 0 36px;
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 28px;
+        align-items: center;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--emerald);
+        background: rgba(0, 229, 163, 0.10);
+        border: 1px solid rgba(0, 229, 163, 0.30);
+        padding: 5px 11px;
+        border-radius: 999px;
+      }
+      h1 {
+        margin: 14px 0 12px;
+        font-size: clamp(28px, 4vw, 44px);
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+      }
+      .hero-sub {
+        color: var(--muted);
+        font-size: 16px;
+        max-width: 58ch;
+        margin: 0 0 22px;
+      }
+      .cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 16px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        border: 1px solid transparent;
+        cursor: pointer;
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, var(--emerald), #0ea5e9);
+        color: #03121a;
+      }
+      .btn-secondary {
+        background: var(--surface-2);
+        color: var(--text);
+        border-color: var(--border);
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px;
+        min-width: 0;
+      }
+      .arch-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .arch-item {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 12px;
+      }
+      .arch-title {
+        display: flex;
+        justify-content: space-between;
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 4px;
+      }
+      .arch-desc {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .tag {
+        font-family: var(--mono);
+        font-size: 11px;
+        padding: 2px 7px;
+        border-radius: 5px;
+      }
+      .tag-free { background: rgba(0, 229, 163, 0.14); color: var(--emerald); }
+      .tag-paid { background: rgba(56, 189, 248, 0.14); color: var(--cyan); }
+      section.block {
+        padding: 24px 0 36px;
+      }
+      .section-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      .section-head h2 { margin: 0; font-size: 22px; }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 5px;
+      }
+      input, select, textarea {
+        width: 100%;
+        background: var(--bg);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 9px 10px;
+        font-family: var(--mono);
+        font-size: 12.5px;
+      }
+      .row-inline {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .output-box {
+        margin-top: 12px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px;
+        font-family: var(--mono);
+        font-size: 12px;
+        min-height: 118px;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .status-ok { color: var(--emerald); }
+      .status-warn { color: var(--amber); }
+      .status-bad { color: var(--crimson); }
+      .x402-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        margin-top: 10px;
+      }
+      .x402-table th, .x402-table td {
+        border-bottom: 1px solid var(--border);
+        padding: 10px 8px;
+        text-align: left;
+      }
+      .x402-table th { color: var(--muted); font-weight: 500; font-size: 12px; }
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 24px 0 40px;
+        color: var(--muted);
+        font-size: 13px;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      @media (max-width: 860px) {
+        .hero, .grid-2 { grid-template-columns: 1fr; }
+        .nav-links { gap: 12px; font-size: 13px; }
+        .row-inline { flex-direction: column; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container nav">
+        <div class="brand">
+          <span class="brand-mark">NG</span>
+          <span>NovaGuard x402</span>
+        </div>
+        <nav class="nav-links">
+          <a href="#sandbox">Interactive Sandbox</a>
+          <a href="#x402-spec">x402 Protocol</a>
+          <a href="./privacy.html">Privacy Policy</a>
+          <a href="https://github.com/z121245017-ai/novaguard-x402-extension">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="container">
+      <section class="hero">
+        <div>
+          <span class="pill">Manifest V3 &middot; Free Local Preflight + Base USDC x402</span>
+          <h1>Inspect Any EVM Token or Solidity Contract Before You Sign.</h1>
+          <p class="hero-sub">
+            NovaGuard x402 extracts contract addresses and Solidity snippets directly from your active browser tab,
+            runs free local heuristics plus live GoPlus &amp; DexScreener telemetry, and escalates on demand to
+            Cloud Run x402 AI triage (<code>HTTP 402</code> · Base Mainnet USDC).
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#sandbox">Try Live Preflight Sandbox</a>
+            <a class="btn btn-secondary" href="https://github.com/z121245017-ai/novaguard-x402-extension">View Extension Source</a>
+          </div>
+        </div>
+
+        <div class="card arch-list">
+          <div class="arch-item">
+            <div class="arch-title">
+              <span>1. Zero-Key Local Preflight</span>
+              <span class="tag tag-free">$0.00 FREE</span>
+            </div>
+            <div class="arch-desc">
+              On-demand <code>activeTab</code> extraction + GoPlus Security + DexScreener liquidity normalization + 11 static Solidity/ERC-20 checks.
+            </div>
+          </div>
+          <div class="arch-item">
+            <div class="arch-title">
+              <span>2. Live HTTP 402 Invoice Inspection</span>
+              <span class="tag tag-paid">x402 v2</span>
+            </div>
+            <div class="arch-desc">
+              Extension service worker fetches <code>/.well-known/x402.json</code> and decodes Base64 <code>PAYMENT-REQUIRED</code> invoices with zero hidden spending.
+            </div>
+          </div>
+          <div class="arch-item">
+            <div class="arch-title">
+              <span>3. Manual Receipt Replay</span>
+              <span class="tag tag-paid">Base USDC</span>
+            </div>
+            <div class="arch-desc">
+              Supply a real signed <code>X-PAYMENT</code> / <code>PAYMENT-SIGNATURE</code> header to unlock Vertex AI Gemini remediation briefs.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="sandbox" class="block">
+        <div class="section-head">
+          <h2>Interactive Browser Preflight Sandbox</h2>
+          <span style="color: var(--muted); font-size: 13px;">Runs real GoPlus + DexScreener lookups &amp; local Solidity AST-free rules</span>
+        </div>
+
+        <div class="grid-2">
+          <!-- Token Preflight Sandbox -->
+          <div class="card">
+            <h3 style="margin: 0 0 12px; font-size: 16px;">Token Preflight (GoPlus + DexScreener)</h3>
+            <div class="row-inline">
+              <div style="width: 140px; flex-shrink: 0;">
+                <label for="demoChain">Chain</label>
+                <select id="demoChain">
+                  <option value="base">Base (8453)</option>
+                  <option value="ethereum">Ethereum (1)</option>
+                  <option value="arbitrum">Arbitrum (42161)</option>
+                  <option value="polygon">Polygon (137)</option>
+                  <option value="bsc">BSC (56)</option>
+                </select>
+              </div>
+              <div style="flex: 1;">
+                <label for="demoAddress">Contract Address</label>
+                <input id="demoAddress" type="text" value="0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" />
+              </div>
+            </div>
+            <div class="cta-row">
+              <button id="demoTokenBtn" class="btn btn-primary" type="button">Run Live Token Check</button>
+              <button id="demoTokenOfflineBtn" class="btn btn-secondary" type="button">Simulate Honeypot Sample</button>
+            </div>
+            <div id="demoTokenOut" class="output-box">Ready. Click "Run Live Token Check" to query live Base USDC telemetry.</div>
+          </div>
+
+          <!-- Solidity Static Triage Sandbox -->
+          <div class="card">
+            <h3 style="margin: 0 0 12px; font-size: 16px;">Local Solidity &amp; ERC-20 Static Triage</h3>
+            <label for="demoSolInput">Solidity Snippet</label>
+            <textarea id="demoSolInput" rows="6">pragma solidity ^0.8.20;
+contract VaultSample {
+    mapping(address => uint256) public balances;
+    function withdraw(uint256 amount) external {
+        require(tx.origin == msg.sender, "no contract");
+        (bool ok, ) = msg.sender.call{value: amount}("");
+        require(ok);
+        balances[msg.sender] -= amount;
+    }
+}</textarea>
+            <div class="cta-row" style="margin-top: 10px;">
+              <button id="demoSolBtn" class="btn btn-primary" type="button">Analyze Solidity Locally</button>
+            </div>
+            <div id="demoSolOut" class="output-box">Ready. Local static analyzer detects tx.origin, reentrancy, delegatecall, stale oracles &amp; ERC-20 tax traps.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="x402-spec" class="block">
+        <div class="card">
+          <div class="section-head" style="margin-bottom: 8px;">
+            <h2>Live x402 Pro Escalation Service Specification</h2>
+            <span class="tag tag-paid">eip155:8453 &middot; Base Mainnet USDC</span>
+          </div>
+          <p style="color: var(--muted); font-size: 14px; margin-top: 0;">
+            Discovery URL: <code>https://novacraft-x402-api-981337528602.us-central1.run.app/.well-known/x402.json</code><br />
+            Pay-To Address: <code>0x445F7447532d3e9300194E289C7C023A5f3CFc9E</code> &middot; Facilitator: <code>https://facilitator.payai.network</code>
+          </p>
+          <div style="overflow-x: auto;">
+          <table class="x402-table">
+            <thead>
+              <tr>
+                <th>Route</th>
+                <th>Price (USDC)</th>
+                <th>Capability</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>POST /api/v1/token-risk-brief</code></td>
+                <td><code>$0.02</code> (<code>20000</code> atomic)</td>
+                <td>DEX liquidity + GoPlus honeypot/tax + Vertex AI Gemini risk brief</td>
+              </tr>
+              <tr>
+                <td><code>POST /api/v1/solidity-triage</code></td>
+                <td><code>$0.05</code> (<code>50000</code> atomic)</td>
+                <td>Deterministic vulnerability triage + Gemini remediation priority plan</td>
+              </tr>
+            </tbody>
+          </table>
+          </div>
+          <div class="output-box" style="min-height: auto; margin-top: 14px;"># Inspect live HTTP 402 PAYMENT-REQUIRED challenge via curl:
+curl -i -X POST https://novacraft-x402-api-981337528602.us-central1.run.app/api/v1/token-risk-brief \
+  -H "Content-Type: application/json" \
+  -d '{"chain":"base","address":"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"}'</div>
+        </div>
+      </section>
+
+      <footer>
+        <span>NovaGuard x402 &middot; Manifest V3 Extension &middot; Zero Tracking</span>
+        <span>
+          <a href="./privacy.html">Privacy Policy</a> &middot;
+          <a href="https://github.com/z121245017-ai/novaguard-x402-extension">GitHub Repository</a>
+        </span>
+      </footer>
+    </div>
+
+    <script>
+      const CHAIN_IDS = { base: "8453", ethereum: "1", arbitrum: "42161", polygon: "137", bsc: "56" };
+
+      function scoreToken(pairs, gp, chain, address) {
+        const flags = [];
+        let score = 0;
+        const addrLower = String(address || "").toLowerCase();
+        const sorted = (pairs || []).slice().sort((a, b) => Number(b?.liquidity?.usd || 0) - Number(a?.liquidity?.usd || 0));
+        const top = sorted[0];
+        const basePair = sorted.find((p) => String(p?.baseToken?.address || "").toLowerCase() === addrLower);
+        const quotePair = sorted.find((p) => String(p?.quoteToken?.address || "").toLowerCase() === addrLower);
+        const matchedToken = basePair?.baseToken || quotePair?.quoteToken || top?.baseToken;
+        const liq = Number((basePair || top)?.liquidity?.usd || 0);
+        if (!top) { flags.push("NO_ACTIVE_DEX_POOL (+35)"); score += 35; }
+        else if (liq < 10000) { flags.push(`CRITICAL_LOW_LIQUIDITY ($${liq.toFixed(0)}) (+30)`); score += 30; }
+        else if (liq < 50000) { flags.push(`MODERATE_LOW_LIQUIDITY ($${liq.toFixed(0)}) (+12)`); score += 12; }
+
+        if (gp) {
+          if (String(gp.is_honeypot) === "1") { flags.push("HONEYPOT_DETECTED (+60)"); score += 60; }
+          if (String(gp.owner_change_balance) === "1") { flags.push("OWNER_BALANCE_MUTATION (+45)"); score += 45; }
+          if (String(gp.is_mintable) === "1") { flags.push("MINTABLE_SUPPLY (+15)"); score += 15; }
+          if (Number(gp.sell_tax || 0) > 0.05 || Number(gp.buy_tax || 0) > 0.05) {
+            flags.push(`HIGH_TRADING_TAX (buy ${(Number(gp.buy_tax || 0)*100).toFixed(1)}%, sell ${(Number(gp.sell_tax || 0)*100).toFixed(1)}%)`);
+            score += 20;
+          }
+        } else {
+          flags.push("GOPLUS_DATA_UNAVAILABLE");
+        }
+        score = Math.min(100, score);
+        const verdict = score >= 60 ? "AVOID" : score >= 25 ? "CAUTION" : "LOWER_RISK";
+        return {
+          symbol: gp?.token_symbol || matchedToken?.symbol || "UNKNOWN",
+          name: gp?.token_name || matchedToken?.name || "",
+          chain,
+          address,
+          liquidityUsd: liq,
+          score,
+          verdict,
+          flags,
+        };
+      }
+
+      document.getElementById("demoTokenBtn").addEventListener("click", async () => {
+        const chain = document.getElementById("demoChain").value;
+        const addr = document.getElementById("demoAddress").value.trim();
+        const out = document.getElementById("demoTokenOut");
+        if (!/^0x[a-fA-F0-9]{40}$/.test(addr)) {
+          out.textContent = "Error: Enter a valid 0x EVM address (40 hex chars).";
+          return;
+        }
+        out.textContent = "Fetching live GoPlus + DexScreener telemetry...";
+        try {
+          const [dexRes, gpRes] = await Promise.allSettled([
+            fetch(`https://api.dexscreener.com/latest/dex/tokens/${encodeURIComponent(addr)}`).then((r) => r.json()),
+            fetch(`https://api.gopluslabs.io/api/v1/token_security/${CHAIN_IDS[chain]}?contract_addresses=${encodeURIComponent(addr.toLowerCase())}`).then((r) => r.json()),
+          ]);
+          const pairs = dexRes.status === "fulfilled" ? dexRes.value?.pairs || [] : [];
+          const gpMap = gpRes.status === "fulfilled" ? gpRes.value?.result || {} : {};
+          const gp = gpMap[addr.toLowerCase()] || gpMap[addr] || null;
+          const res = scoreToken(pairs, gp, chain, addr);
+          out.textContent = JSON.stringify(res, null, 2);
+        } catch (err) {
+          out.textContent = `Lookup fallback: ${err?.message || "Network unavailable"}`;
+        }
+      });
+
+      document.getElementById("demoTokenOfflineBtn").addEventListener("click", () => {
+        const simulated = scoreToken(
+          [{ chainId: "base", baseToken: { symbol: "RUGX", name: "RugSample" }, liquidity: { usd: 4200 } }],
+          { is_honeypot: "1", is_mintable: "1", buy_tax: "0.05", sell_tax: "0.35" },
+          "base",
+          "0x1111111111111111111111111111111111111111"
+        );
+        document.getElementById("demoTokenOut").textContent = JSON.stringify(simulated, null, 2);
+      });
+
+      document.getElementById("demoSolBtn").addEventListener("click", () => {
+        const src = document.getElementById("demoSolInput").value;
+        const lines = src.split("\n");
+        const findings = [];
+        lines.forEach((raw, idx) => {
+          const line = raw.replace(/\/\/.*$/, "").trim();
+          if (/\btx\.origin\b/.test(line)) findings.push({ id: "SOL-TX-ORIGIN", severity: "high", line: idx + 1, evidence: line });
+          if (/\.delegatecall\s*\(/.test(line)) findings.push({ id: "SOL-DELEGATECALL", severity: "critical", line: idx + 1, evidence: line });
+          if (/\.call(?:\s*\{[^}]*\})?\s*\(/.test(line)) {
+            const ahead = lines.slice(idx + 1, idx + 12).join("\n");
+            if (/balances\s*\[[^\]]+\]\s*-=/.test(ahead)) {
+              findings.push({ id: "SOL-REENTRANCY", severity: "critical", line: idx + 1, evidence: line });
+            }
+          }
+        });
+        document.getElementById("demoSolOut").textContent = JSON.stringify({
+          linesAnalyzed: lines.length,
+          findingCount: findings.length,
+          findings,
+        }, null, 2);
+      });
+    </script>
+  </body>
+</html>

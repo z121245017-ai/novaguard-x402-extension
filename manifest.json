@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "NovaGuard x402 — Web3 Preflight & Solidity Triage",
+  "short_name": "NovaGuard x402",
+  "version": "1.0.0",
+  "description": "Free local EVM token & Solidity security preflight (GoPlus + DexScreener + static triage) with optional Base USDC x402 Pro escalation.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "NovaGuard x402 Preflight",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://api.gopluslabs.io/*",
+    "https://api.dexscreener.com/*",
+    "https://novacraft-x402-api-981337528602.us-central1.run.app/*"
+  ]
+}
